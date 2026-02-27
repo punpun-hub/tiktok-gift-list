@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok LIVE ギフト一覧</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#fafafa;--surface:#fff;--border:#e8e8e8;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --accent:#fe2c55;--accent2:#25f4ee;--gold:#f5a623;
+  --radius:14px;
+}
+body{
+  font-family:'Zen Kaku Gothic New','DM Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+}
+
+/* Hero */
+.hero{
+  background:linear-gradient(135deg,#000 0%,#1a1a2e 100%);
+  padding:48px 24px 40px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 50%,rgba(254,44,85,.2) 0%,transparent 50%),
+    radial-gradient(circle at 80% 50%,rgba(37,244,238,.15) 0%,transparent 50%);
+}
+.hero *{position:relative}
+.hero h1{
+  font-family:'DM Sans',sans-serif;
+  font-size:clamp(28px,5vw,42px);font-weight:700;
+  color:#fff;letter-spacing:-.5px;
+  margin-bottom:8px;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{color:rgba(255,255,255,.5);font-size:14px;margin-bottom:20px}
+.hero-stats{
+  display:flex;gap:24px;justify-content:center;flex-wrap:wrap;
+}
+.hero-stat{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:12px 24px;
+  text-align:center;
+}
+.hero-stat .num{
+  font-family:'DM Sans';font-size:28px;font-weight:700;
+  color:#fff;
+}
+.hero-stat .label{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+
+/* Controls */
+.controls{
+  max-width:1280px;margin:0 auto;
+  padding:20px 24px 0;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.search-wrap{
+  position:relative;flex:1;min-width:220px;max-width:400px;
+}
+.search-wrap svg{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;color:var(--text3);pointer-events:none;
+}
+.search-input{
+  width:100%;background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;padding:10px 14px 10px 42px;
+  font-family:inherit;font-size:14px;color:var(--text);
+  outline:none;transition:border-color .2s;
+}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--text3)}
+
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{
+  background:var(--surface);border:1.5px solid var(--border);
+  color:var(--text2);padding:8px 16px;border-radius:24px;
+  cursor:pointer;font-family:inherit;font-size:13px;
+  transition:all .15s;white-space:nowrap;user-select:none;
+}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.on{
+  background:var(--accent);border-color:var(--accent);
+  color:#fff;font-weight:700;
+}
+
+.view-toggle{
+  margin-left:auto;display:flex;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.view-btn{
+  background:none;border:none;padding:8px 14px;cursor:pointer;
+  color:var(--text3);transition:all .15s;display:flex;align-items:center;
+}
+.view-btn.on{background:var(--text);color:#fff}
+.view-btn svg{width:18px;height:18px}
+
+.sort-select{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:10px;padding:8px 12px;font-family:inherit;
+  font-size:13px;color:var(--text);cursor:pointer;outline:none;
+}
+
+/* Grid */
+.grid-wrap{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+.result-info{font-size:13px;color:var(--text3);margin-bottom:16px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:12px;
+}
+.grid.list-view{
+  grid-template-columns:1fr;gap:0;
+}
+
+/* Card */
+.card{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px 12px 12px;
+  display:flex;flex-direction:column;align-items:center;
+  transition:all .2s;position:relative;
+  cursor:default;
+}
+.card:hover{
+  border-color:#ccc;
+  box-shadow:0 8px 28px rgba(0,0,0,.06);
+  transform:translateY(-2px);
+}
+.card .img-wrap{
+  width:72px;height:72px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:10px;
+}
+.card .img-wrap img{
+  max-width:100%;max-height:100%;object-fit:contain;
+}
+.card .gift-name{
+  font-size:12px;font-weight:500;text-align:center;
+  line-height:1.4;margin-bottom:4px;
+  display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;
+}
+.card .gift-dia{
+  font-size:11px;color:var(--gold);font-weight:700;
+  display:flex;align-items:center;gap:3px;
+}
+.card .dl-btn{
+  position:absolute;top:8px;right:8px;
+  width:30px;height:30px;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:all .15s;color:var(--text2);
+}
+.card:hover .dl-btn{opacity:1}
+.card .dl-btn:hover{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.card .dl-btn svg{width:14px;height:14px}
+
+/* List view card */
+.grid.list-view .card{
+  flex-direction:row;border-radius:0;
+  padding:10px 16px;gap:16px;
+  border-bottom-width:0;
+}
+.grid.list-view .card:first-child{border-radius:var(--radius) var(--radius) 0 0}
+.grid.list-view .card:last-child{
+  border-radius:0 0 var(--radius) var(--radius);
+  border-bottom-width:1.5px;
+}
+.grid.list-view .card:hover{transform:none;box-shadow:none;background:#f8f8f8}
+.grid.list-view .card .img-wrap{
+  width:44px;height:44px;min-width:44px;margin:0;
+}
+.grid.list-view .card .gift-name{
+  text-align:left;flex:1;font-size:14px;
+  -webkit-line-clamp:1;
+}
+.grid.list-view .card .gift-dia{min-width:80px;font-size:12px}
+.grid.list-view .card .dl-btn{
+  position:static;opacity:1;
+}
+
+/* Download all */
+.dl-all-bar{
+  max-width:1280px;margin:0 auto;padding:0 24px;
+  display:flex;align-items:center;gap:12px;
+}
+.dl-all-btn{
+  background:var(--text);color:#fff;
+  border:none;border-radius:10px;
+  padding:10px 20px;font-family:inherit;
+  font-size:13px;font-weight:700;cursor:pointer;
+  transition:all .15s;
+  display:flex;align-items:center;gap:8px;
+}
+.dl-all-btn:hover{background:var(--accent)}
+.dl-all-btn:disabled{opacity:.4;cursor:not-allowed}
+.dl-all-btn svg{width:16px;height:16px}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:#1a1a1a;color:#fff;
+  padding:12px 24px;border-radius:12px;
+  font-size:13px;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.2);
+  z-index:999;transition:transform .3s cubic-bezier(.175,.885,.32,1.275);
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Skeleton */
+.skeleton{
+  background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:8px;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Empty */
+.empty{
+  text-align:center;padding:80px 24px;
+  color:var(--text3);
+}
+.empty-icon{font-size:48px;margin-bottom:12px}
+
+/* Responsive */
+@media(max-width:640px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+  .card{padding:12px 8px 10px}
+  .card .img-wrap{width:56px;height:56px}
+  .controls{padding:16px 16px 0}
+  .grid-wrap{padding:16px 16px 60px}
+  .hero{padding:32px 16px 28px}
+  .view-toggle{display:none}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🎁 TikTok LIVE <span>ギフト一覧</span></h1>
+  <p>全ギフトを一覧表示 / 画像をワンクリックでダウンロード</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num" id="statTotal">—</div><div class="label">ギフト数</div></div>
+    <div class="hero-stat"><div class="num" id="statMin">—</div><div class="label">最小ダイヤ</div></div>
+    <div class="hero-stat"><div class="num" id="statMax">—</div><div class="label">最大ダイヤ</div></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" class="search-input" id="search" placeholder="ギフト名を検索..." oninput="applyFilters()">
+  </div>
+  <div class="filter-pills" id="pills"></div>
+  <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+    <option value="dia-asc">💎 安い順</option>
+    <option value="dia-desc">💎 高い順</option>
+    <option value="name-asc">名前 A→Z</option>
+    <option value="name-desc">名前 Z→A</option>
+  </select>
+  <div class="view-toggle">
+    <button class="view-btn on" id="viewGrid" onclick="setView('grid')" title="グリッド表示">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z"/></svg>
+    </button>
+    <button class="view-btn" id="viewList" onclick="setView('list')" title="リスト表示">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v2H3V4zm0 7h18v2H3v-2zm0 7h18v2H3v-2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="dl-all-bar" style="margin-top:12px">
+  <button class="dl-all-btn" id="dlAllBtn" onclick="downloadVisible()" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    表示中のギフト画像を一括DL
+  </button>
+  <span class="result-info" id="resultInfo"></span>
+</div>
+
+<div class="grid-wrap">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RANGES = [
+  {key:'all',label:'すべて'},
+  {key:'1',label:'1💎',min:0,max:1},
+  {key:'2-10',label:'2-10💎',min:2,max:10},
+  {key:'11-100',label:'11-100💎',min:11,max:100},
+  {key:'101-500',label:'101-500💎',min:101,max:500},
+  {key:'501-1000',label:'501-1K💎',min:501,max:1000},
+  {key:'1001-5000',label:'1K-5K💎',min:1001,max:5000},
+  {key:'5001+',label:'5K+💎',min:5001,max:999999},
+];
+
+let gifts = [], filtered = [], activeRange = 'all', viewMode = 'grid';
+
+// --- Init ---
+(async () => {
+  showSkeleton();
+  buildPills();
+  try {
+    const r = await fetch('https://webcast.tiktok.com/webcast/gift/list/?aid=1988');
+    const d = await r.json();
+    gifts = (d?.data?.gifts || [])
+      .map(g => ({
+        id: g.id,
+        name: g.name || '',
+        dia: g.diamond_count || 0,
+        img: g.image?.url_list?.[0] || '',
+      }))
+      .filter(g => g.img)
+      .sort((a,b) => a.dia - b.dia);
+
+    document.getElementById('statTotal').textContent = gifts.length;
+    document.getElementById('statMin').textContent = gifts[0]?.dia ?? '—';
+    document.getElementById('statMax').textContent = gifts[gifts.length-1]?.dia?.toLocaleString() ?? '—';
+    applyFilters();
+  } catch(e) {
+    document.getElementById('grid').innerHTML =
+      `<div class="empty"><div class="empty-icon">⚠️</div>API読み込みに失敗しました<br><small>${e.message}</small></div>`;
+  }
+})();
+
+function buildPills() {
+  const wrap = document.getElementById('pills');
+  RANGES.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (r.key === activeRange ? ' on' : '');
+    b.textContent = r.label;
+    b.onclick = () => {
+      activeRange = r.key;
+      wrap.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+      b.classList.add('on');
+      applyFilters();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const sort = document.getElementById('sortSelect').value;
+  const range = RANGES.find(r => r.key === activeRange);
+
+  filtered = gifts.filter(g => {
+    if (q && !g.name.toLowerCase().includes(q)) return false;
+    if (activeRange !== 'all' && range) {
+      if (g.dia < range.min || g.dia > range.max) return false;
+    }
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a, b) => {
+    if (sort === 'dia-asc') return a.dia - b.dia;
+    if (sort === 'dia-desc') return b.dia - a.dia;
+    if (sort === 'name-asc') return a.name.localeCompare(b.name);
+    if (sort === 'name-desc') return b.name.localeCompare(a.name);
+    return 0;
+  });
+
+  document.getElementById('resultInfo').textContent = `${filtered.length} 件表示中`;
+  document.getElementById('dlAllBtn').disabled = filtered.length === 0;
+  renderGrid();
+}
+
+function renderGrid() {
+  const wrap = document.getElementById('grid');
+  wrap.className = 'grid' + (viewMode === 'list' ? ' list-view' : '');
+
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div>該当するギフトがありません</div>';
+    return;
+  }
+
+  wrap.innerHTML = filtered.map(g => `
+    <div class="card">
+      <button class="dl-btn" onclick="downloadOne('${g.img}','${g.name.replace(/'/g,"\\'")}')" title="画像をダウンロード">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <div class="img-wrap">
+        <img src="${g.img}" alt="${g.name}" loading="lazy" onerror="this.parentElement.innerHTML='❓'">
+      </div>
+      <div class="gift-name">${g.name}</div>
+      <div class="gift-dia">💎 ${g.dia.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+function showSkeleton() {
+  const wrap = document.getElementById('grid');
+  wrap.innerHTML = Array(24).fill('').map(() =>
+    `<div class="card" style="pointer-events:none">
+      <div class="img-wrap"><div class="skeleton" style="width:56px;height:56px;border-radius:12px"></div></div>
+      <div class="skeleton" style="width:70px;height:12px;margin-top:4px"></div>
+      <div class="skeleton" style="width:40px;height:10px;margin-top:6px"></div>
+    </div>`
+  ).join('');
+}
+
+function setView(v) {
+  viewMode = v;
+  document.getElementById('viewGrid').classList.toggle('on', v === 'grid');
+  document.getElementById('viewList').classList.toggle('on', v === 'list');
+  renderGrid();
+}
+
+// --- Download ---
+async function downloadOne(url, name) {
+  try {
+    showToast('⏳ ダウンロード中...');
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) throw new Error('fetch failed');
+    const blob = await res.blob();
+    const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'png';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('✅ ダウンロード完了');
+  } catch {
+    // Fallback: open in new tab
+    window.open(url, '_blank');
+    showToast('📎 新しいタブで開きました');
+  }
+}
+
+async function downloadVisible() {
+  if (!filtered.length) return;
+  const btn = document.getElementById('dlAllBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ ダウンロード中...';
+
+  let done = 0;
+  for (const g of filtered) {
+    try {
+      const res = await fetch(g.img, { mode: 'cors' });
+      const blob = await res.blob();
+      const ext = blob.type.includes('png') ? 'png' : 'webp';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${g.name}_${g.dia}dia.${ext}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      done++;
+      btn.textContent = `⏳ ${done}/${filtered.length}`;
+      await new Promise(r => setTimeout(r, 120)); // throttle
+    } catch {}
+  }
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 表示中のギフト画像を一括DL`;
+  btn.disabled = false;
+  showToast(`✅ ${done}件のダウンロード完了`);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
